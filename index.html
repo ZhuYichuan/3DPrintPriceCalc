@@ -94,6 +94,35 @@
       document.getElementById(id).addEventListener('input', calculate);
     });
 
+    // 导出按钮点击事件
+    document.getElementById('export-btn').addEventListener('click', async function() {
+      const resultArea = document.getElementById('result-area');
+      const projectName = document.getElementById('project-name')?.value || '3D打印报价单';
+
+      // 添加日期水印
+      const dateDiv = document.createElement('div');
+      dateDiv.className = 'text-right text-sm text-slate-400 mb-2';
+      dateDiv.textContent = projectName + ' - ' + new Date().toLocaleDateString('zh-CN');
+      resultArea.insertBefore(dateDiv, resultArea.firstChild);
+
+      try {
+        const canvas = await html2canvas(resultArea, {
+          backgroundColor: '#f8fafc',
+          scale: 2
+        });
+
+        const link = document.createElement('a');
+        link.download = '3D打印报价_' + new Date().toISOString().slice(0,10) + '.png';
+        link.href = canvas.toDataURL();
+        link.click();
+      } catch (err) {
+        alert('导出失败: ' + err.message);
+      }
+
+      // 移除日期水印
+      dateDiv.remove();
+    });
+
     // 初始化
     updatePowerPreset();
     calculate();
