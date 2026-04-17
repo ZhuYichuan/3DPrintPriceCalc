@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D打印成本计算器</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body class="bg-gray-50 min-h-screen py-8 px-4">
+  <div class="max-w-xl mx-auto">
+    <h1 class="text-2xl font-bold text-center text-slate-800 mb-6">3D打印成本计算器</h1>
+    <div class="flex mb-6 bg-slate-100 rounded-lg p-1">
+      <button id="tab-personal" class="flex-1 py-2 px-4 rounded-md bg-white shadow text-blue-600 font-medium">个人模式</button>
+      <button id="tab-business" class="flex-1 py-2 px-4 rounded-md text-slate-500">商业模式</button>
+    </div>
+    <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+      <div class="grid grid-cols-2 gap-4">
+        <!-- 表单字段 -->
+      </div>
+    </div>
+    <div id="result-area" class="bg-slate-50 rounded-xl p-6 mb-6">
+      <h2 class="text-lg font-semibold text-slate-700 mb-4">成本明细</h2>
+      <div class="space-y-2 text-slate-600">
+        <div class="flex justify-between"><span>材料成本:</span><span id="material-cost">¥0.00</span></div>
+        <div class="flex justify-between"><span>电费:</span><span id="electricity-cost">¥0.00</span></div>
+        <div id="business-extra" class="hidden space-y-2 border-t pt-2 mt-2">
+          <div class="flex justify-between"><span>人工费:</span><span id="labor-cost">¥0.00</span></div>
+          <div class="flex justify-between"><span>加工费:</span><span id="service-cost">¥0.00</span></div>
+        </div>
+        <div class="flex justify-between font-bold text-lg text-emerald-600 border-t pt-2 mt-2">
+          <span>总成本:</span><span id="total-cost">¥0.00</span>
+        </div>
+      </div>
+    </div>
+    <button id="export-btn" class="w-full bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700 transition">
+      导出截图
+    </button>
+  </div>
+</body>
+</html>
