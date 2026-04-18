@@ -304,6 +304,126 @@
       document.getElementById(id).addEventListener('input', calculate);
     });
 
+    // 渲染打印机矩阵表格
+    function renderPrinterTable() {
+      const thead = document.getElementById('printer-table-head');
+      const tbody = document.getElementById('printer-table-body');
+
+      // 渲染表头
+      let headHTML = '<tr><th class="px-3 py-2 text-left text-slate-600">打印机</th>';
+      for (const material of presetData.materials) {
+        headHTML += `<th class="px-3 py-2 text-left text-slate-600">${material} (W)</th>`;
+      }
+      headHTML += '<th class="px-3 py-2"></th></tr>';
+      thead.innerHTML = headHTML;
+
+      // 渲染表体
+      let bodyHTML = '';
+      for (const [key, printer] of Object.entries(presetData.printers)) {
+        bodyHTML += `<tr class="border-b" data-printer="${key}">`;
+        bodyHTML += `<td class="px-3 py-2 font-medium text-slate-800">${printer.name}</td>`;
+        for (const material of presetData.materials) {
+          const power = printer.materials[material] || 250;
+          bodyHTML += `<td class="px-3 py-2">
+            <input type="number" value="${power}"
+              class="w-20 px-2 py-1 border border-slate-300 rounded text-center"
+              data-printer="${key}" data-material="${material}">
+          </td>`;
+        }
+        bodyHTML += `<td class="px-3 py-2">
+          <button class="delete-printer-btn text-red-500 hover:text-red-700" data-printer="${key}">删除</button>
+        </td>`;
+        bodyHTML += '</tr>';
+      }
+      tbody.innerHTML = bodyHTML;
+
+      // 绑定单元格编辑事件
+      tbody.querySelectorAll('input').forEach(input => {
+        input.addEventListener('change', function() {
+          const printerKey = this.dataset.printer;
+          const material = this.dataset.material;
+          const value = parseInt(this.value) || 250;
+          presetData.printers[printerKey].materials[material] = value;
+        });
+      });
+
+      // 绑定删除按钮事件
+      tbody.querySelectorAll('.delete-printer-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          const printerKey = this.dataset.printer;
+          if (confirm(`确定要删除打印机 "${presetData.printers[printerKey].name}" 吗？`)) {
+            delete presetData.printers[printerKey];
+            renderPrinterTable();
+          }
+        });
+      });
+    }
+
+    // 渲染耗材列表
+    function renderMaterialList() {
+      const list = document.getElementById('material-list');
+      let html = '';
+      for (const material of presetData.materials) {
+        html += `<div class="flex items-center gap-2 px-3 py-2 bg-slate-100 rounded-lg">
+          <span class="text-slate-700">${material}</span>
+          <button class="delete-material-btn text-red-500 hover:text-red-700" data-material="${material}">&times;</button>
+        </div>`;
+      }
+      list.innerHTML = html;
+
+      // 绑定删除按钮事件
+      list.querySelectorAll('.delete-material-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          const material = this.dataset.material;
+          if (confirm(`确定要删除耗材 "${material}" 吗？此操作将删除所有打印机在该耗材下的功率数据。`)) {
+            presetData.materials = presetData.materials.filter(m => m !== material);
+            // 从所有打印机中删除该耗材
+            for (const printer of Object.values(presetData.printers)) {
+              delete printer.materials[material];
+            }
+            renderMaterialList();
+            renderPrinterTable();
+          }
+        });
+      });
+    }
+
+    // 添加打印机
+    document.getElementById('add-printer-btn').addEventListener('click', function() {
+      const name = prompt('请输入打印机名称：');
+      if (name && name.trim()) {
+        const key = 'custom_' + Date.now();
+        presetData.printers[key] = {
+          name: name.trim(),
+          materials: {}
+        };
+        // 为所有耗材初始化功率
+        for (const material of presetData.materials) {
+          presetData.printers[key].materials[material] = 250;
+        }
+        renderPrinterTable();
+      }
+    });
+
+    // 添加耗材
+    document.getElementById('add-material-btn').addEventListener('click', function() {
+      const name = prompt('请输入耗材名称：');
+      if (name && name.trim()) {
+        const material = name.trim().toUpperCase();
+        if (!presetData.materials.includes(material)) {
+          presetData.materials.push(material);
+          // 为所有打印机添加该耗材
+          for (const printer of Object.values(presetData.printers)) {
+            printer.materials[material] = 250;
+          }
+          renderMaterialList();
+          renderPrinterTable();
+        } else {
+          alert('该耗材已存在！');
+        }
+      }
+    });
+
     // 模态对话框控制
     const modal = document.getElementById('preset-modal');
     const btnPreset = document.getElementById('btn-preset');
