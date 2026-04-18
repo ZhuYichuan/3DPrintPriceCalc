@@ -191,6 +191,11 @@
         <div id="material-content" class="hidden">
           <p class="text-sm text-slate-500 mb-4">当前耗材类型列表</p>
           <div id="material-list" class="flex flex-wrap gap-2"></div>
+          <!-- 电费设置 -->
+          <div class="mb-4 p-3 bg-slate-50 rounded-lg">
+            <label class="block text-sm font-medium text-slate-700 mb-1">电费 (元/度)</label>
+            <input type="number" id="preset-electricity-price" value="0.6" step="0.01" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
           <button id="add-material-btn" class="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
             + 添加耗材
           </button>
