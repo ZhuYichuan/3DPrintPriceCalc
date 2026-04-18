@@ -157,21 +157,79 @@
   </div>
 
   <script>
-    // 功率预设数据
-    const POWER_PRESETS = {
-      'A1':      { PLA: 200, PETG: 220, ABS: 280, TPU: 180 },
-      'P1S':     { PLA: 250, PETG: 280, ABS: 350, TPU: 200 },
-      'P2S':     { PLA: 250, PETG: 280, ABS: 350, TPU: 200 },
-      'custom':  { PLA: 250, PETG: 280, ABS: 350, TPU: 200 }
+    // 默认预设数据
+    const DEFAULT_PRESETS = {
+      printers: {
+        'A1': { name: '拓竹 A1', materials: { 'PLA': 200, 'PETG': 220, 'ABS': 280, 'TPU': 180 } },
+        'P1S': { name: '拓竹 P1S', materials: { 'PLA': 250, 'PETG': 280, 'ABS': 350, 'TPU': 200 } },
+        'P2S': { name: '拓竹 P2S', materials: { 'PLA': 250, 'PETG': 280, 'ABS': 350, 'TPU': 200 } }
+      },
+      materials: ['PLA', 'PETG', 'ABS', 'TPU']
     };
 
+    // localStorage key
+    const STORAGE_KEY = '3dprint-presets';
+
+    // 加载预设数据
+    function loadPresets() {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        try {
+          return JSON.parse(stored);
+        } catch (e) {
+          return JSON.parse(JSON.stringify(DEFAULT_PRESETS));
+        }
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_PRESETS));
+    }
+
+    // 保存预设数据
+    function savePresets(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    // 获取当前预设数据
+    let presetData = loadPresets();
+
+    // 更新打印机下拉选择框
+    function updatePrinterSelect() {
+      const select = document.getElementById('printer');
+      select.innerHTML = '';
+      for (const [key, printer] of Object.entries(presetData.printers)) {
+        const option = document.createElement('option');
+        option.value = key;
+        option.textContent = printer.name;
+        select.appendChild(option);
+      }
+      // 添加自定义选项
+      const customOption = document.createElement('option');
+      customOption.value = 'custom';
+      customOption.textContent = '自定义';
+      select.appendChild(customOption);
+    }
+
+    // 更新耗材下拉选择框
+    function updateMaterialSelect() {
+      const select = document.getElementById('material');
+      select.innerHTML = '';
+      for (const material of presetData.materials) {
+        const option = document.createElement('option');
+        option.value = material;
+        option.textContent = material;
+        select.appendChild(option);
+      }
+    }
+
     function updatePowerPreset() {
-      const printer = document.getElementById('printer').value;
-      const material = document.getElementById('material').value;
+      const printerSelect = document.getElementById('printer');
+      const materialSelect = document.getElementById('material');
       const powerInput = document.getElementById('power');
 
-      if (printer !== 'custom' && POWER_PRESETS[printer]) {
-        powerInput.value = POWER_PRESETS[printer][material];
+      const printerKey = printerSelect.value;
+      const material = materialSelect.value;
+
+      if (printerKey !== 'custom' && presetData.printers[printerKey]) {
+        powerInput.value = presetData.printers[printerKey].materials[material] || 250;
       }
     }
 
