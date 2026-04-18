@@ -81,19 +81,15 @@
         <div id="business-fields" class="col-span-2 hidden">
           <div class="space-y-4">
             <div class="flex items-center gap-4">
-              <label class="text-sm font-medium text-slate-700 w-40">每小时人工费 (元)</label>
+              <label class="text-sm font-medium text-slate-700 w-36">每小时人工费 (元)</label>
               <input type="number" id="labor-rate" value="50" step="1" class="flex-1 px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <span class="text-xs text-slate-400 w-48">公式: 加工时长 / 60 × 每小时人工费</span>
-            </div>
-            <div class="flex items-center gap-4">
-              <label class="text-sm font-medium text-slate-700 w-40">每克加工费 (元)</label>
-              <input type="number" id="service-rate" value="0.5" step="0.1" class="flex-1 px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <span class="text-xs text-slate-400 w-48">公式: 材料重量 × 每克加工费</span>
-            </div>
-            <div class="flex items-center gap-4">
-              <label class="text-sm font-medium text-slate-700 w-40">加工时长 (分钟)</label>
+              <label class="text-sm font-medium text-slate-700 w-36">加工时长 (分钟)</label>
               <input type="number" id="process-time" value="0" step="1" class="flex-1 px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <span class="text-xs text-slate-400 w-48">用于计算人工费</span>
+            </div>
+            <div class="flex items-center gap-4">
+              <label class="text-sm font-medium text-slate-700 w-36">每克加工费 (元)</label>
+              <input type="number" id="service-rate" value="0.5" step="0.1" class="flex-1 px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <span class="text-xs text-slate-400 flex-1">公式: 材料重量 × 每克加工费</span>
             </div>
           </div>
           <div class="mt-4">
