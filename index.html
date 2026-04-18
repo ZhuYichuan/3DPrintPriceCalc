@@ -304,6 +304,55 @@
       document.getElementById(id).addEventListener('input', calculate);
     });
 
+    // 模态对话框控制
+    const modal = document.getElementById('preset-modal');
+    const btnPreset = document.getElementById('btn-preset');
+    const modalClose = document.getElementById('modal-close');
+    const modalCancel = document.getElementById('modal-cancel');
+
+    function openPresetModal() {
+      modal.classList.remove('hidden');
+      renderPrinterTable();
+      renderMaterialList();
+    }
+
+    function closePresetModal() {
+      modal.classList.add('hidden');
+    }
+
+    btnPreset.addEventListener('click', openPresetModal);
+    modalClose.addEventListener('click', closePresetModal);
+    modalCancel.addEventListener('click', closePresetModal);
+
+    // 点击背景关闭
+    modal.addEventListener('click', function(e) {
+      if (e.target === modal) closePresetModal();
+    });
+
+    // Tab 切换
+    const tabPrinter = document.getElementById('tab-printer');
+    const tabMaterial = document.getElementById('tab-material');
+    const printerContent = document.getElementById('printer-content');
+    const materialContent = document.getElementById('material-content');
+
+    tabPrinter.addEventListener('click', function() {
+      tabPrinter.classList.add('text-blue-600', 'border-b-2', 'border-blue-600');
+      tabPrinter.classList.remove('text-slate-500');
+      tabMaterial.classList.remove('text-blue-600', 'border-b-2', 'border-blue-600');
+      tabMaterial.classList.add('text-slate-500');
+      printerContent.classList.remove('hidden');
+      materialContent.classList.add('hidden');
+    });
+
+    tabMaterial.addEventListener('click', function() {
+      tabMaterial.classList.add('text-blue-600', 'border-b-2', 'border-blue-600');
+      tabMaterial.classList.remove('text-slate-500');
+      tabPrinter.classList.remove('text-blue-600', 'border-b-2', 'border-blue-600');
+      tabPrinter.classList.add('text-slate-500');
+      materialContent.classList.remove('hidden');
+      printerContent.classList.add('hidden');
+    });
+
     // 计算按钮
     document.getElementById('calculate-btn').addEventListener('click', calculate);
 
