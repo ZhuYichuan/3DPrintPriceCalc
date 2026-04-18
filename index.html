@@ -108,9 +108,26 @@
         </div>
       </div>
     </div>
-    <button id="export-btn" class="w-full bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700 transition">
-      导出截图
+    <button id="preview-btn" class="w-full bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700 transition">
+      预览导出
     </button>
+  </div>
+
+  <!-- 预览模态对话框 -->
+  <div id="preview-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+    <div class="bg-white rounded-xl shadow-xl max-w-lg w-full mx-4 overflow-hidden flex flex-col">
+      <div class="flex justify-between items-center p-4 border-b">
+        <h2 class="text-lg font-semibold text-slate-800">导出预览</h2>
+        <button id="preview-modal-close" class="text-slate-400 hover:text-slate-600 text-2xl leading-none">&times;</button>
+      </div>
+      <div class="p-4">
+        <div id="preview-image" class="bg-slate-100 rounded-lg overflow-hidden"></div>
+      </div>
+      <div class="p-4 border-t flex justify-end gap-3">
+        <button id="preview-cancel" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg">关闭</button>
+        <button id="preview-download" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">导出</button>
+      </div>
+    </div>
   </div>
 
   <!-- 预设管理模态对话框 -->
@@ -478,10 +495,13 @@
     // 计算按钮
     document.getElementById('calculate-btn').addEventListener('click', calculate);
 
-    // 导出按钮点击事件
-    document.getElementById('export-btn').addEventListener('click', async function() {
+    // 预览按钮点击事件
+    let previewCanvas = null;
+
+    document.getElementById('preview-btn').addEventListener('click', async function() {
       const resultArea = document.getElementById('result-area');
       const projectName = document.getElementById('project-name')?.value || '3D打印报价单';
+      const previewImage = document.getElementById('preview-image');
 
       // 添加日期水印
       const dateDiv = document.createElement('div');
@@ -490,21 +510,44 @@
       resultArea.insertBefore(dateDiv, resultArea.firstChild);
 
       try {
-        const canvas = await html2canvas(resultArea, {
+        previewCanvas = await html2canvas(resultArea, {
           backgroundColor: '#f8fafc',
           scale: 2
         });
 
-        const link = document.createElement('a');
-        link.download = '3D打印报价_' + new Date().toISOString().slice(0,10) + '.png';
-        link.href = canvas.toDataURL();
-        link.click();
+        previewImage.innerHTML = '';
+        previewCanvas.style.maxWidth = '100%';
+        previewCanvas.style.height = 'auto';
+        previewImage.appendChild(previewCanvas);
+
+        document.getElementById('preview-modal').classList.remove('hidden');
       } catch (err) {
-        alert('导出失败: ' + err.message);
+        alert('预览失败: ' + err.message);
       }
 
       // 移除日期水印
       dateDiv.remove();
+    });
+
+    // 预览模态框关闭按钮
+    document.getElementById('preview-modal-close').addEventListener('click', function() {
+      document.getElementById('preview-modal').classList.add('hidden');
+    });
+
+    // 预览模态框取消按钮
+    document.getElementById('preview-cancel').addEventListener('click', function() {
+      document.getElementById('preview-modal').classList.add('hidden');
+    });
+
+    // 预览模态框导出按钮
+    document.getElementById('preview-download').addEventListener('click', function() {
+      if (previewCanvas) {
+        const link = document.createElement('a');
+        link.download = '3D打印报价_' + new Date().toISOString().slice(0,10) + '.png';
+        link.href = previewCanvas.toDataURL();
+        link.click();
+        document.getElementById('preview-modal').classList.add('hidden');
+      }
     });
 
     // 保存按钮
