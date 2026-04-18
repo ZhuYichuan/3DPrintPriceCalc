@@ -167,9 +167,16 @@
         </div>
       </div>
       <!-- 模态框底部 -->
-      <div class="p-4 border-t flex justify-end gap-3">
-        <button id="modal-cancel" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg">取消</button>
-        <button id="modal-save" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">保存</button>
+      <div class="p-4 border-t flex justify-between">
+        <div>
+          <input type="file" id="import-file" accept=".json" class="hidden">
+          <button id="import-btn" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg">导入</button>
+          <button id="export-btn" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg">导出</button>
+        </div>
+        <div class="flex gap-3">
+          <button id="modal-cancel" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg">取消</button>
+          <button id="modal-save" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">保存</button>
+        </div>
       </div>
     </div>
   </div>
@@ -556,6 +563,83 @@
       updateMaterialSelect();
       updatePowerPreset();
       closePresetModal();
+    });
+
+    // 导出按钮
+    document.getElementById('export-btn').addEventListener('click', function() {
+      try {
+        const dataStr = JSON.stringify(presetData, null, 2);
+        const blob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.download = '3dprint-presets-' + new Date().toISOString().slice(0,10) + '.json';
+        link.href = url;
+        link.click();
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        alert('导出失败: ' + err.message);
+      }
+    });
+
+    // 合并导入的数据
+    function mergePresets(imported) {
+      // 合并打印机
+      for (const [key, printer] of Object.entries(imported.printers)) {
+        if (presetData.printers[key]) {
+          // 冲突，询问用户
+          const action = confirm(`打印机 "${presetData.printers[key].name}" 已存在，是否用导入的 "${printer.name}" 替换？\n取消则保留现有的。`);
+          if (action) {
+            presetData.printers[key] = printer;
+          }
+        } else {
+          presetData.printers[key] = printer;
+        }
+      }
+
+      // 合并耗材
+      for (const material of imported.materials) {
+        if (!presetData.materials.includes(material)) {
+          presetData.materials.push(material);
+          // 为所有打印机添加该耗材
+          for (const printer of Object.values(presetData.printers)) {
+            if (!printer.materials[material]) {
+              printer.materials[material] = 250;
+            }
+          }
+        }
+      }
+    }
+
+    // 导入按钮
+    document.getElementById('import-btn').addEventListener('click', function() {
+      document.getElementById('import-file').click();
+    });
+
+    // 文件选择处理
+    document.getElementById('import-file').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        try {
+          const imported = JSON.parse(event.target.result);
+          if (!imported.printers || !imported.materials) {
+            alert('文件格式不正确');
+            return;
+          }
+          // 合并数据
+          mergePresets(imported);
+          // 重新渲染表格
+          renderPrinterTable();
+          renderMaterialList();
+        } catch (err) {
+          alert('解析文件失败: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+      // 清空 input 以便再次选择同一文件
+      e.target.value = '';
     });
 
     // 初始化
