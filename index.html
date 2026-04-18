@@ -505,7 +505,18 @@
       dateDiv.remove();
     });
 
+    // 保存按钮
+    document.getElementById('modal-save').addEventListener('click', function() {
+      savePresets(presetData);
+      updatePrinterSelect();
+      updateMaterialSelect();
+      updatePowerPreset();
+      closePresetModal();
+    });
+
     // 初始化
+    updatePrinterSelect();
+    updateMaterialSelect();
     updatePowerPreset();
     calculate();
   </script>
