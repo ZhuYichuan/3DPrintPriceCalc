@@ -13,6 +13,7 @@
     <div class="flex mb-6 bg-slate-100 rounded-lg p-1">
       <button id="tab-personal" class="flex-1 py-2 px-4 rounded-md bg-white shadow text-blue-600 font-medium">个人模式</button>
       <button id="tab-business" class="flex-1 py-2 px-4 rounded-md text-slate-500">商业模式</button>
+      <button id="btn-preset" class="flex-1 py-2 px-4 rounded-md text-slate-500">预设管理</button>
     </div>
     <div class="bg-white rounded-xl shadow-md p-6 mb-6">
       <div class="grid grid-cols-2 gap-4">
@@ -108,6 +109,51 @@
     <button id="export-btn" class="w-full bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700 transition">
       导出截图
     </button>
+  </div>
+
+  <!-- 预设管理模态对话框 -->
+  <div id="preset-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+    <div class="bg-white rounded-xl shadow-xl max-w-3xl w-full mx-4 max-h-[90vh] overflow-hidden flex flex-col">
+      <!-- 模态框头部 -->
+      <div class="flex justify-between items-center p-4 border-b">
+        <h2 class="text-lg font-semibold text-slate-800">预设管理</h2>
+        <button id="modal-close" class="text-slate-400 hover:text-slate-600 text-2xl leading-none">&times;</button>
+      </div>
+      <!-- 模态框 Tab -->
+      <div class="flex border-b">
+        <button id="tab-printer" class="flex-1 py-2 px-4 text-blue-600 font-medium border-b-2 border-blue-600">打印机管理</button>
+        <button id="tab-material" class="flex-1 py-2 px-4 text-slate-500">耗材管理</button>
+      </div>
+      <!-- 模态框内容 -->
+      <div class="flex-1 overflow-auto p-4">
+        <!-- 打印机管理内容 -->
+        <div id="printer-content">
+          <p class="text-sm text-slate-500 mb-4">点击单元格可直接编辑功率值 (W)</p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead id="printer-table-head"></thead>
+              <tbody id="printer-table-body"></tbody>
+            </table>
+          </div>
+          <button id="add-printer-btn" class="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+            + 添加打印机
+          </button>
+        </div>
+        <!-- 耗材管理内容 -->
+        <div id="material-content" class="hidden">
+          <p class="text-sm text-slate-500 mb-4">当前耗材类型列表</p>
+          <div id="material-list" class="flex flex-wrap gap-2"></div>
+          <button id="add-material-btn" class="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+            + 添加耗材
+          </button>
+        </div>
+      </div>
+      <!-- 模态框底部 -->
+      <div class="p-4 border-t flex justify-end gap-3">
+        <button id="modal-cancel" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg">取消</button>
+        <button id="modal-save" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">保存</button>
+      </div>
+    </div>
   </div>
 
   <script>
