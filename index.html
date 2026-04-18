@@ -298,25 +298,40 @@
     }
 
     // Tab 切换
-    document.getElementById('tab-personal').addEventListener('click', function() {
-      this.classList.add('bg-white', 'shadow', 'text-blue-600');
-      this.classList.remove('text-slate-500');
+    const TAB_STORAGE_KEY = '3dprint-tab';
+
+    function switchToPersonal() {
+      document.getElementById('tab-personal').classList.add('bg-white', 'shadow', 'text-blue-600');
+      document.getElementById('tab-personal').classList.remove('text-slate-500');
       document.getElementById('tab-business').classList.remove('bg-white', 'shadow', 'text-blue-600');
       document.getElementById('tab-business').classList.add('text-slate-500');
       document.getElementById('business-fields').classList.add('hidden');
       document.getElementById('business-extra').classList.add('hidden');
+      localStorage.setItem(TAB_STORAGE_KEY, 'personal');
       calculate();
-    });
+    }
 
-    document.getElementById('tab-business').addEventListener('click', function() {
-      this.classList.add('bg-white', 'shadow', 'text-blue-600');
-      this.classList.remove('text-slate-500');
+    function switchToBusiness() {
+      document.getElementById('tab-business').classList.add('bg-white', 'shadow', 'text-blue-600');
+      document.getElementById('tab-business').classList.remove('text-slate-500');
       document.getElementById('tab-personal').classList.remove('bg-white', 'shadow', 'text-blue-600');
       document.getElementById('tab-personal').classList.add('text-slate-500');
       document.getElementById('business-fields').classList.remove('hidden');
       document.getElementById('business-extra').classList.remove('hidden');
+      localStorage.setItem(TAB_STORAGE_KEY, 'business');
       calculate();
-    });
+    }
+
+    document.getElementById('tab-personal').addEventListener('click', switchToPersonal);
+    document.getElementById('tab-business').addEventListener('click', switchToBusiness);
+
+    // 恢复上次选择的 Tab
+    const savedTab = localStorage.getItem(TAB_STORAGE_KEY);
+    if (savedTab === 'business') {
+      switchToBusiness();
+    } else {
+      switchToPersonal();
+    }
 
     // 功率自动填充
     document.getElementById('printer').addEventListener('change', function() {
