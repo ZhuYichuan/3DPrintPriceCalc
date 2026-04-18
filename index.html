@@ -560,35 +560,32 @@
   const previewImage = document.getElementById('preview-image');
   const isBusiness = document.getElementById('tab-business').classList.contains('bg-white');
 
+  // 获取公共数据
+  const weight = parseFloat(document.getElementById('weight').value) || 0;
+  const printTime = parseFloat(document.getElementById('print-time').value) || 0;
+  const preheatTime = parseFloat(document.getElementById('preheat-time').value) || 0;
+  const totalTime = printTime + preheatTime;
+  const projectName = document.getElementById('project-name')?.value || '3D打印报价单';
+
+  // 计算总报价（商业模式用）
+  const power = parseFloat(document.getElementById('power').value) || 250;
+  const electricityPrice = parseFloat(document.getElementById('electricity-price').value) || 0.6;
+  const materialPrice = parseFloat(document.getElementById('material-price').value) || 30;
+  const laborRate = parseFloat(document.getElementById('labor-rate').value) || 0;
+  const serviceRate = parseFloat(document.getElementById('service-rate').value) || 0;
+  const processTime = parseFloat(document.getElementById('process-time').value) || 0;
+
+  const materialCost = weight * materialPrice / 1000;
+  const electricityCost = (printTime + preheatTime) / 60 * power * electricityPrice / 1000;
+  const laborCost = (processTime / 60) * laborRate;
+  const serviceCost = weight * serviceRate;
+  const totalCost = materialCost + electricityCost;
+  const totalQuote = totalCost + laborCost + serviceCost;
+
   let captureElement;
   let extraInfoDiv = null;
 
   if (isBusiness) {
-    // 商业模式：使用简化导出模板
-    const exportTemplate = document.getElementById('business-export-template');
-    const projectName = document.getElementById('project-name')?.value || '3D打印报价单';
-
-    // 获取计算数据
-    const weight = parseFloat(document.getElementById('weight').value) || 0;
-    const printTime = parseFloat(document.getElementById('print-time').value) || 0;
-    const preheatTime = parseFloat(document.getElementById('preheat-time').value) || 0;
-    const totalTime = printTime + preheatTime;
-
-    // 计算总报价
-    const power = parseFloat(document.getElementById('power').value) || 250;
-    const electricityPrice = parseFloat(document.getElementById('electricity-price').value) || 0.6;
-    const materialPrice = parseFloat(document.getElementById('material-price').value) || 30;
-    const laborRate = parseFloat(document.getElementById('labor-rate').value) || 0;
-    const serviceRate = parseFloat(document.getElementById('service-rate').value) || 0;
-    const processTime = parseFloat(document.getElementById('process-time').value) || 0;
-
-    const materialCost = weight * materialPrice / 1000;
-    const electricityCost = (printTime + preheatTime) / 60 * power * electricityPrice / 1000;
-    const laborCost = (processTime / 60) * laborRate;
-    const serviceCost = weight * serviceRate;
-    const totalCost = materialCost + electricityCost;
-    const totalQuote = totalCost + laborCost + serviceCost;
-
     // 填充导出模板
     document.getElementById('export-project-name').textContent = projectName;
     document.getElementById('export-total-quote').textContent = '¥' + totalQuote.toFixed(2);
@@ -596,24 +593,17 @@
     document.getElementById('export-total-time').textContent = totalTime + ' 分钟';
     document.getElementById('export-date').textContent = new Date().toLocaleDateString('zh-CN');
 
-    exportTemplate.classList.remove('hidden');
-    captureElement = exportTemplate;
+    document.getElementById('business-export-template').classList.remove('hidden');
+    captureElement = document.getElementById('business-export-template');
   } else {
     // 个人模式：在 result-area 中添加耗材使用量和总时长
     const resultArea = document.getElementById('result-area');
-    const projectName = document.getElementById('project-name')?.value || '3D打印报价单';
 
     // 添加日期水印
     const dateDiv = document.createElement('div');
     dateDiv.className = 'text-right text-sm text-slate-400 mb-2';
     dateDiv.textContent = projectName + ' - ' + new Date().toLocaleDateString('zh-CN');
     resultArea.insertBefore(dateDiv, resultArea.firstChild);
-
-    // 添加耗材使用量和总时长
-    const weight = parseFloat(document.getElementById('weight').value) || 0;
-    const printTime = parseFloat(document.getElementById('print-time').value) || 0;
-    const preheatTime = parseFloat(document.getElementById('preheat-time').value) || 0;
-    const totalTime = printTime + preheatTime;
 
     extraInfoDiv = document.createElement('div');
     extraInfoDiv.className = 'flex justify-between border-t pt-2 mt-2';
@@ -676,8 +666,10 @@
     alert('预览失败: ' + err.message);
   }
 
-  // 清理：移除临时添加的元素（仅个人模式）
-  if (!isBusiness) {
+  // 清理：移除临时添加的元素
+  if (isBusiness) {
+    document.getElementById('business-export-template').classList.add('hidden');
+  } else {
     const resultArea = document.getElementById('result-area');
     const dateDiv = resultArea.querySelector('.text-right.text-sm.text-slate-400.mb-2');
     if (dateDiv) dateDiv.remove();
