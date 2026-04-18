@@ -9,11 +9,13 @@
 </head>
 <body class="bg-gray-50 min-h-screen py-8 px-4">
   <div class="max-w-xl mx-auto">
-    <h1 class="text-2xl font-bold text-center text-slate-800 mb-6">3D打印成本计算器</h1>
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-2xl font-bold text-slate-800">3D打印成本计算器</h1>
+      <button id="btn-preset" class="text-slate-400 hover:text-slate-600 text-2xl">&cog;</button>
+    </div>
     <div class="flex mb-6 bg-slate-100 rounded-lg p-1">
       <button id="tab-personal" class="flex-1 py-2 px-4 rounded-md bg-white shadow text-blue-600 font-medium">个人模式</button>
       <button id="tab-business" class="flex-1 py-2 px-4 rounded-md text-slate-500">商业模式</button>
-      <button id="btn-preset" class="flex-1 py-2 px-4 rounded-md text-slate-500">预设管理</button>
     </div>
     <div class="bg-white rounded-xl shadow-md p-6 mb-6">
       <div class="grid grid-cols-2 gap-4">
