@@ -515,6 +515,7 @@
 
     function openPresetModal() {
       modal.classList.remove('hidden');
+      document.getElementById('preset-electricity-price').value = presetData.electricityPrice || 0.6;
       renderPrinterTable();
       renderMaterialList();
     }
@@ -683,6 +684,8 @@
 
     // 保存按钮
     document.getElementById('modal-save').addEventListener('click', function() {
+      // 保存电费
+      presetData.electricityPrice = parseFloat(document.getElementById('preset-electricity-price').value) || 0.6;
       savePresets(presetData);
       updatePrinterSelect();
       updateMaterialSelect();
@@ -770,6 +773,7 @@
     // 初始化
     updatePrinterSelect();
     updateMaterialSelect();
+    document.getElementById('electricity-price').value = presetData.electricityPrice || 0.6;
     updatePowerPreset();
     calculate();
   </script>
