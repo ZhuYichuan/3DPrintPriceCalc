@@ -105,12 +105,15 @@
       <div class="space-y-2 text-slate-600">
         <div class="flex justify-between"><span>材料成本:</span><span id="material-cost">¥0.00</span></div>
         <div class="flex justify-between"><span>电费:</span><span id="electricity-cost">¥0.00</span></div>
+        <div class="flex justify-between font-bold text-lg text-slate-700 border-t pt-2 mt-2">
+          <span>总成本:</span><span id="total-cost">¥0.00</span>
+        </div>
         <div id="business-extra" class="hidden space-y-2 border-t pt-2 mt-2">
           <div class="flex justify-between"><span>人工费:</span><span id="labor-cost">¥0.00</span></div>
           <div class="flex justify-between"><span>加工费:</span><span id="service-cost">¥0.00</span></div>
-        </div>
-        <div class="flex justify-between font-bold text-lg text-emerald-600 border-t pt-2 mt-2">
-          <span>总成本:</span><span id="total-cost">¥0.00</span>
+          <div class="flex justify-between font-bold text-lg text-emerald-600 border-t pt-2 mt-2">
+            <span>总报价:</span><span id="total-quote">¥0.00</span>
+          </div>
         </div>
       </div>
     </div>
@@ -288,12 +291,18 @@
       document.getElementById('electricity-cost').textContent = '¥' + electricityCost.toFixed(2);
 
       const isBusiness = document.getElementById('tab-business').classList.contains('bg-white');
+
+      // 总成本 = 材料成本 + 电费
+      const totalCost = materialCost + electricityCost;
+
       if (isBusiness) {
         document.getElementById('labor-cost').textContent = '¥' + laborCost.toFixed(2);
         document.getElementById('service-cost').textContent = '¥' + serviceCost.toFixed(2);
+        // 总报价 = 总成本 + 人工费 + 加工费
+        const totalQuote = totalCost + laborCost + serviceCost;
+        document.getElementById('total-quote').textContent = '¥' + totalQuote.toFixed(2);
       }
 
-      const totalCost = materialCost + electricityCost + (isBusiness ? laborCost + serviceCost : 0);
       document.getElementById('total-cost').textContent = '¥' + totalCost.toFixed(2);
     }
 
