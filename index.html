@@ -567,7 +567,7 @@
   const totalTime = printTime + preheatTime;
   const projectName = document.getElementById('project-name')?.value || '3D打印报价单';
 
-  // 计算总报价（商业模式用）
+  // 计算费用
   const power = parseFloat(document.getElementById('power').value) || 250;
   const electricityPrice = parseFloat(document.getElementById('electricity-price').value) || 0.6;
   const materialPrice = parseFloat(document.getElementById('material-price').value) || 30;
@@ -582,47 +582,9 @@
   const totalCost = materialCost + electricityCost;
   const totalQuote = totalCost + laborCost + serviceCost;
 
-  let captureElement;
-  let extraInfoDiv = null;
-
-  if (isBusiness) {
-    // 填充导出模板
-    document.getElementById('export-project-name').textContent = projectName;
-    document.getElementById('export-total-quote').textContent = '¥' + totalQuote.toFixed(2);
-    document.getElementById('export-weight').textContent = weight + ' 克';
-    document.getElementById('export-total-time').textContent = totalTime + ' 分钟';
-    document.getElementById('export-date').textContent = new Date().toLocaleDateString('zh-CN');
-
-    document.getElementById('business-export-template').classList.remove('hidden');
-    captureElement = document.getElementById('business-export-template');
-  } else {
-    // 个人模式：在 result-area 中添加耗材使用量和总时长
-    const resultArea = document.getElementById('result-area');
-
-    // 添加日期水印
-    const dateDiv = document.createElement('div');
-    dateDiv.className = 'text-right text-sm text-slate-400 mb-2';
-    dateDiv.textContent = projectName + ' - ' + new Date().toLocaleDateString('zh-CN');
-    resultArea.insertBefore(dateDiv, resultArea.firstChild);
-
-    extraInfoDiv = document.createElement('div');
-    extraInfoDiv.className = 'flex justify-between border-t pt-2 mt-2';
-    extraInfoDiv.innerHTML = `<span class="text-slate-600">耗材/时长:</span><span class="font-medium">${weight}克 / ${totalTime}分钟</span>`;
-
-    // 插入到总成本之前
-    const totalCostDiv = resultArea.querySelector('.flex.justify-between.font-bold.text-lg.text-emerald-600');
-    if (totalCostDiv) {
-      resultArea.insertBefore(extraInfoDiv, totalCostDiv);
-    } else {
-      resultArea.appendChild(extraInfoDiv);
-    }
-
-    captureElement = resultArea;
-  }
-
   try {
     if (isBusiness) {
-      // 商业模式：直接使用HTML内容，无需html2canvas
+      // 商业模式预览
       previewImage.innerHTML = `
         <div class="bg-white p-6">
           <div class="text-center mb-4">
@@ -649,31 +611,29 @@
       `;
       previewCanvas = null;
     } else {
-      // 个人模式：使用html2canvas截图result-area
-      previewCanvas = await html2canvas(captureElement, {
-        backgroundColor: '#f8fafc',
-        scale: 2
-      });
-
-      previewImage.innerHTML = '';
-      previewCanvas.style.maxWidth = '100%';
-      previewCanvas.style.height = 'auto';
-      previewImage.appendChild(previewCanvas);
+      // 个人模式预览
+      previewImage.innerHTML = `
+        <div class="bg-white p-6">
+          <h2 class="text-lg font-semibold text-slate-700 mb-4">成本明细</h2>
+          <div class="space-y-2 text-slate-600">
+            <div class="flex justify-between"><span>材料成本:</span><span>¥${materialCost.toFixed(2)}</span></div>
+            <div class="flex justify-between"><span>电费:</span><span>¥${electricityCost.toFixed(2)}</span></div>
+            <div class="flex justify-between font-bold text-lg text-emerald-600 border-t pt-2 mt-2">
+              <span>总成本:</span><span>¥${totalCost.toFixed(2)}</span>
+            </div>
+            <div class="flex justify-between border-t pt-2 mt-2">
+              <span class="text-slate-600">耗材/时长:</span><span class="font-medium">${weight}克 / ${totalTime}分钟</span>
+            </div>
+          </div>
+          <div class="text-right text-sm text-slate-400 mt-4">${projectName} - ${new Date().toLocaleDateString('zh-CN')}</div>
+        </div>
+      `;
+      previewCanvas = null;
     }
 
     document.getElementById('preview-modal').classList.remove('hidden');
   } catch (err) {
     alert('预览失败: ' + err.message);
-  }
-
-  // 清理：移除临时添加的元素
-  if (isBusiness) {
-    document.getElementById('business-export-template').classList.add('hidden');
-  } else {
-    const resultArea = document.getElementById('result-area');
-    const dateDiv = resultArea.querySelector('.text-right.text-sm.text-slate-400.mb-2');
-    if (dateDiv) dateDiv.remove();
-    if (extraInfoDiv) extraInfoDiv.remove();
   }
 });
 
